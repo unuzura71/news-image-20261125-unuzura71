@@ -35,9 +35,16 @@ mkdirSync(outDir, { recursive: true });
 const target = join(outDir, "entry.png");
 copyFileSync(source, target);
 
-// Read the copy back and confirm it survived the write intact.
-const written = createHash("sha256").update(readFileSync(target)).digest("hex");
+// Read the copy back and confirm it survived the write intact: same
+// bytes (SHA-256) and same byte length as the source.
+const copyBytes = readFileSync(target);
+const written = createHash("sha256").update(copyBytes).digest("hex");
 if (written !== EXPECTED_SHA256) {
   throw new Error(`written file hash mismatch: ${written} != ${EXPECTED_SHA256}`);
+}
+if (copyBytes.length !== bytes.length) {
+  throw new Error(
+    `written file length mismatch: ${copyBytes.length} != ${bytes.length}`,
+  );
 }
 console.log(`wrote ${target} (${bytes.length} bytes, sha256 ${digest})`);
